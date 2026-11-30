@@ -59,20 +59,20 @@
       --color-primary: #0066cc;
       --color-secondary: #036;
       --color-accent: #0099ff;
-
+      
       /* UI elements */
       --color-header-bg: #f5f5f5;
       --color-footer-bg: #2d2e33;
       --color-border: #e0e0e0;
       --color-input-bg: #f9f9f9;
-
+      
       /* Component colors */
       --color-preloader-bg: #ffffff;
       --color-loader: #0066cc;
       --color-card-bg: #ffffff;
       --color-code-bg: #f5f5f5;
     }
-
+    
     /* Dark theme variables applied via media query when JS is disabled */
     @media (prefers-color-scheme: dark) {
       :root:not(.theme-set) {
@@ -82,13 +82,13 @@
         --color-primary: #4d9fff;
         --color-secondary: #88ccff;
         --color-accent: #00bfff;
-
+        
         /* UI elements - dark mode */
         --color-header-bg: #121212;
         --color-footer-bg: #121212;
         --color-border: #333;
         --color-input-bg: #2d2d2d;
-
+        
         /* Component colors - dark mode */
         --color-preloader-bg: #1a1a1a;
         --color-loader: #4d9fff;
@@ -96,7 +96,7 @@
         --color-code-bg: #2d2d2d;
       }
     }
-
+    
     /* When JS sets the theme explicitly via data attribute */
     [data-theme="dark"] {
       /* Base colors - dark mode */
@@ -105,36 +105,36 @@
       --color-primary: #4d9fff;
       --color-secondary: #88ccff;
       --color-accent: #00bfff;
-
+      
       /* UI elements - dark mode */
       --color-header-bg: #121212;
       --color-footer-bg: #121212;
       --color-border: #333;
       --color-input-bg: #2d2d2d;
-
+      
       /* Component colors - dark mode */
       --color-preloader-bg: #1a1a1a;
       --color-loader: #4d9fff;
       --color-card-bg: #222;
       --color-code-bg: #2d2d2d;
     }
-
+    
     /* Prevent transition flashes during initial load */
     html:not(.transitions-enabled) * {
       transition: none !important;
     }
-
+    
     /* Apply theme to preloader and early elements */
     #preloader {
       background-color: var(--color-preloader-bg);
       color: var(--color-text);
     }
-
+    
     #loader {
       border-color: var(--color-loader);
       border-top-color: transparent;
     }
-
+    
     /* Noscript warning */
     .noscript-warning {
       background-color: var(--color-primary);
@@ -147,7 +147,7 @@
       right: 0;
       z-index: 1000;
     }
-
+    
     /* Theme indicator for no-JS */
     .theme-indicator {
       padding: 5px 10px;
@@ -156,12 +156,12 @@
       color: var(--color-text);
       text-align: center;
     }
-
+    
     /* Hide JS-only elements when no JS */
     .no-js .js-only {
       display: none !important;
     }
-
+    
     /* Show no-JS alternatives */
     .js .no-js-only {
       display: none !important;
@@ -172,7 +172,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="base-url" content="..">
   <title>postProcess/getFacets3D.c | Jumping Bubbles</title>
-
+  
   <!-- Critical CSS for fastest paint -->
   <style>
       .s-intro__title {
@@ -182,19 +182,19 @@
       .s-header {
           visibility: visible;
       }
-
+      
       /* Ensure theme toggle properly styled immediately */
       .theme-toggle {
           background-color: var(--color-background);
           color: var(--color-text);
       }
-
+      
       /* Control SVG visibility based on theme */
       [data-theme="dark"] .theme-toggle-icon.sun,
       :root:not([data-theme="dark"]) .theme-toggle-icon.moon {
           display: block;
       }
-
+      
       [data-theme="dark"] .theme-toggle-icon.moon,
       :root:not([data-theme="dark"]) .theme-toggle-icon.sun {
           display: none;
@@ -255,7 +255,7 @@
   <!-- MathJax safe mode with links off: maths in page text cannot create links of any kind -->
   <script>window.MathJax = {loader: {load: ['ui/safe']}, options: {safeOptions: {allow: {URLs: 'none'}}}};</script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous" id="MathJax-script"></script>
-
+  
   <!-- Optimize page load performance -->
   <script>
     // Preconnect to critical domains
@@ -263,21 +263,21 @@
       'https://cdnjs.cloudflare.com',
       'https://cdn.jsdelivr.net'
     ];
-
+    
     preconnectDomains.forEach(domain => {
       const link = document.createElement('link');
       link.rel = 'preconnect';
       link.href = domain;
       link.crossOrigin = 'anonymous';
       document.head.appendChild(link);
-
+      
       // Also add DNS prefetch as fallback
       const dnsLink = document.createElement('link');
       dnsLink.rel = 'dns-prefetch';
       dnsLink.href = domain;
       document.head.appendChild(dnsLink);
     });
-
+    
     // Detect when document is fully loaded to remove preloader
     window.addEventListener('load', function() {
       const preloader = document.getElementById('preloader');
@@ -304,11 +304,11 @@
         document.head.appendChild(link);
         return link;
       }
-
+      
       // Check if we're on localhost
       if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
         // Use hardcoded version numbers for reliable loading
-
+        
         // Load Font Awesome using multiple CDNs to maximize reliability for local development
         loadStylesheet('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css');
         // Backup CDN if the first one fails
@@ -329,7 +329,7 @@
       // Mark page as JS-enabled and manage transitions
       document.documentElement.classList.remove('no-js');
       document.documentElement.classList.add('js');
-
+      
       // Allow CSS transitions after initial load to prevent transition flashes
       window.addEventListener('DOMContentLoaded', () => {
           setTimeout(() => {
@@ -337,6 +337,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>window.repoName = "JumpingBubbles";</script>
@@ -415,184 +416,169 @@
 
         <!-- Main content -->
         <main class="content">
-
+            
             <div class="page-content">
-
+                
                                 <h1 class="page-title">postProcess/getFacets3D.c</h1>
-
-
+                
+                                
                                 <div class="raw-file-button-container">
                     <a href="https://github.com/comphy-lab/JumpingBubbles/raw/main/postProcess/getFacets3D.c" class="raw-file-button" target="_blank" rel="noopener noreferrer">
                         <i class="fa-brands fa-github"></i> See raw file
                     </a>
                 </div>
+                
+                <h1 id="getfacets3d.c">getFacets3D.c</h1>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">/**</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Facet Output Visualization Tool</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">This module provides functionality for extracting and outputting interface</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">facets from volume fraction fields in computational fluid dynamics simulations.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">It is designed to work with the Basilisk C framework for solving partial</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">differential equations on adaptive octree/quadtree grids.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">## Overview</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">The tool reads volume fraction data from saved simulation files and extracts</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">the interface geometry using facet reconstruction algorithms. The extracted</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">facets can be visualized or processed for further analysis of multiphase</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">flow interfaces.</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">## Authors</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Vatsal Sanjay (vatsalsanjay</span><span class="an">@gmail.com)</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Physics of Fluids Group</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">## Dependencies</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Basilisk C framework</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Octree grid implementation</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Navier-Stokes centered solver</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Volume fraction utilities</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">*/</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#include </span><a href="http://basilisk.fr/src/grid/octree.h" title="Link to Basilisk source for grid/octree.h" rel="noopener noreferrer"><span class="im">"grid/octree.h"</span></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#include </span><a href="http://basilisk.fr/src/navier-stokes/centered.h" title="Link to Basilisk source for navier-stokes/centered.h" rel="noopener noreferrer"><span class="im">"navier-stokes/centered.h"</span></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#include </span><a href="http://basilisk.fr/src/fractions.h" title="Link to Basilisk source for fractions.h" rel="noopener noreferrer"><span class="im">"fractions.h"</span></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>scalar f<span class="op">[];</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="dt">char</span> filename<span class="op">[</span><span class="dv">80</span><span class="op">];</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">/**</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="al">###</span><span class="co"> output_facets_v2</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">Extracts and outputs the facets (interface segments/polygons) from a volume</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">fraction field. This function implements a marching squares/cubes-like</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">algorithm to reconstruct interfaces from volume fraction data.</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">The function iterates through all grid cells and identifies those containing</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">an interface (where the volume fraction is between 0 and 1). For each</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">interface cell, it:</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">1. Computes the interface normal using neighboring cell data</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">2. Calculates the plane constant α for the linear interface approximation</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">3. Extracts the intersection points between the interface and cell edges</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">4. Outputs the facet vertices to the specified file</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">#### Parameters</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- `c`: Volume fraction scalar field containing the interface data</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- `fp`: Output file pointer for writing facet coordinates (default: stdout)</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- `s`: Face vector field for surface tension calculations (default: {{-1}})</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">#### Output Format</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">The output format depends on the spatial dimension:</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- **1D**: Single x-coordinate of the interface position</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- **2D**: Line segments as pairs of (x,y) coordinates, blank line separated</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- **3D**: Polygon vertices as (x,y,z) coordinates, blank line separated</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">#### Implementation Notes</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Only processes cells with volume fraction in range (1e-6, 1-1e-6) to</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  avoid numerical issues near pure phases</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Uses the PLIC (Piecewise Linear Interface Calculation) method for</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  interface reconstruction</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">- Facet extraction tolerance is set to 1.1 for robust polygon generation</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  in 3D cases</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">*/</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>trace</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="dt">void</span> output_facets_v2<span class="op">(</span>scalar c<span class="op">,</span> <span class="dt">FILE</span> <span class="op">*</span> fp <span class="op">=</span> stdout<span class="op">,</span> </span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                      face vector s <span class="op">=</span> <span class="op">{{-</span><span class="dv">1</span><span class="op">}})</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="op">{</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  foreach<span class="op">()</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="op">(</span>c<span class="op">[]</span> <span class="op">&gt;</span> <span class="fl">1e-6</span> <span class="op">&amp;&amp;</span> c<span class="op">[]</span> <span class="op">&lt;</span> <span class="fl">1.</span> <span class="op">-</span> <span class="fl">1e-6</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      coord n <span class="op">=</span> facet_normal<span class="op">(</span>point<span class="op">,</span> c<span class="op">,</span> s<span class="op">);</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="dt">double</span> alpha <span class="op">=</span> plane_alpha<span class="op">(</span>c<span class="op">[],</span> n<span class="op">);</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#if dimension ==</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      fprintf<span class="op">(</span>fp<span class="op">,</span> <span class="st">"</span><span class="sc">%g\n</span><span class="st">"</span><span class="op">,</span> x <span class="op">+</span> Delta<span class="op">*</span>alpha<span class="op">/</span>n<span class="op">.</span>x<span class="op">);</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#elif dimension ==</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      coord segment<span class="op">[</span><span class="dv">2</span><span class="op">];</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="cf">if</span> <span class="op">(</span>facets<span class="op">(</span>n<span class="op">,</span> alpha<span class="op">,</span> segment<span class="op">)</span> <span class="op">==</span> <span class="dv">2</span><span class="op">)</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        fprintf<span class="op">(</span>fp<span class="op">,</span> <span class="st">"</span><span class="sc">%g</span><span class="st"> </span><span class="sc">%g\n%g</span><span class="st"> </span><span class="sc">%g\n\n</span><span class="st">"</span><span class="op">,</span> </span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                x <span class="op">+</span> segment<span class="op">[</span><span class="dv">0</span><span class="op">].</span>x<span class="op">*</span>Delta<span class="op">,</span> y <span class="op">+</span> segment<span class="op">[</span><span class="dv">0</span><span class="op">].</span>y<span class="op">*</span>Delta<span class="op">,</span> </span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                x <span class="op">+</span> segment<span class="op">[</span><span class="dv">1</span><span class="op">].</span>x<span class="op">*</span>Delta<span class="op">,</span> y <span class="op">+</span> segment<span class="op">[</span><span class="dv">1</span><span class="op">].</span>y<span class="op">*</span>Delta<span class="op">);</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#else </span><span class="co">// dimension ==</span></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      coord v<span class="op">[</span><span class="dv">12</span><span class="op">];</span></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="dt">int</span> m <span class="op">=</span> facets<span class="op">(</span>n<span class="op">,</span> alpha<span class="op">,</span> v<span class="op">,</span> <span class="fl">1.1</span><span class="op">);</span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> m<span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        fprintf<span class="op">(</span>fp<span class="op">,</span> <span class="st">"</span><span class="sc">%g</span><span class="st"> </span><span class="sc">%g</span><span class="st"> </span><span class="sc">%g\n</span><span class="st">"</span><span class="op">,</span></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                x <span class="op">+</span> v<span class="op">[</span>i<span class="op">].</span>x<span class="op">*</span>Delta<span class="op">,</span> y <span class="op">+</span> v<span class="op">[</span>i<span class="op">].</span>y<span class="op">*</span>Delta<span class="op">,</span> z <span class="op">+</span> v<span class="op">[</span>i<span class="op">].</span>z<span class="op">*</span>Delta<span class="op">);</span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="cf">if</span> <span class="op">(</span>m <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        fputc<span class="op">(</span><span class="ch">'</span><span class="sc">\n</span><span class="ch">'</span><span class="op">,</span> fp<span class="op">);</span></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#endif</span></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="op">}</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  fflush<span class="op">(</span>fp<span class="op">);</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="op">}</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">/**</span></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="al">###</span><span class="co"> main</span></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">Entry point for the facet extraction tool. Processes a saved simulation</span></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">file specified as a command-line argument and outputs the extracted facets</span></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">to standard error.</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">#### Command Line Usage</span></span></code></pre></div></div>
+<p>./program_name simulation_file.dump</p>
+<div class="code-block-container"><pre><code>
+#### Parameters
+- `a`: Number of command line arguments
+- `arguments`: Array of command line argument strings
+  - `arguments[1]`: Path to the input simulation file
+<a id="" href="#" rel="noopener noreferrer"></a>
+#### Processing Steps
+1. Reads the filename from command line arguments
+2. Sets boundary conditions for the volume fraction field
+3. Restores the simulation state from the saved file
+4. Ensures proper prolongation operators for adaptive mesh refinement
+5. Calls output_facets_v2 to extract and output interface facets
+<a id="" href="#" rel="noopener noreferrer"></a>
+#### Boundary Conditions
+- Bottom boundary: Dirichlet condition with f = 1 (fully filled)
+<a id="" href="#" rel="noopener noreferrer"></a>
+#### Tree Grid Handling
+For adaptive (tree) grids, the function ensures that the volume fraction
+field uses the appropriate `fraction_refine` prolongation operator. This
+is crucial for maintaining conservation properties during mesh refinement
+and coarsening operations.
+<a id="" href="#" rel="noopener noreferrer"></a>
+#### Output
+Interface facets are written to standard error (ferr) in a format suitable
+for visualization with tools like gnuplot or paraview.
+*/
+int main(int a, char const *arguments[]) {
+  sprintf(filename, "%s", arguments[1]);
+<a id="" href="#" rel="noopener noreferrer"></a>
+  f[bottom] = dirichlet(1.);
+  restore(file=filename);
+<a id="" href="#" rel="noopener noreferrer"></a>
+  #if TREE
+  // Ensure proper prolongation for volume fraction fields on adaptive grids
+  void (* prolongation)(Point, scalar) = f.prolongation;
+  if (prolongation != fraction_refine) {
+    f.prolongation = fraction_refine;
+    f.dirty = true;
+  }
+  #endif // TREE
+<a id="" href="#" rel="noopener noreferrer"></a>
+  output_facets_v2(f, ferr);
+}</code></pre></div>
 
-                <h1 id="facet-output-visualization-tool">Facet Output
-                Visualization Tool</h1>
-                <p>This module provides functionality for extracting and
-                outputting interface facets from volume fraction fields
-                in computational fluid dynamics simulations. It is
-                designed to work with the Basilisk C framework for
-                solving partial differential equations on adaptive
-                octree/quadtree grids.</p>
-                <h2 id="overview">Overview</h2>
-                <p>The tool reads volume fraction data from saved
-                simulation files and extracts the interface geometry
-                using facet reconstruction algorithms. The extracted
-                facets can be visualized or processed for further
-                analysis of multiphase flow interfaces.</p>
-                <h2 id="authors">Authors</h2>
-                <ul>
-                <li>Vatsal Sanjay (vatsalsanjay@gmail.com)</li>
-                <li>Physics of Fluids Group</li>
-                </ul>
-                <h2 id="dependencies">Dependencies</h2>
-                <ul>
-                <li>Basilisk C framework</li>
-                <li>Octree grid implementation</li>
-                <li>Navier-Stokes centered solver</li>
-                <li>Volume fraction utilities</li>
-                </ul>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><a href="http://basilisk.fr/src/grid/octree.h" title="Link to Basilisk source for grid/octree.h"><span class="im">"grid/octree.h"</span></a></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><a href="http://basilisk.fr/src/navier-stokes/centered.h" title="Link to Basilisk source for navier-stokes/centered.h"><span class="im">"navier-stokes/centered.h"</span></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><a href="http://basilisk.fr/src/fractions.h" title="Link to Basilisk source for fractions.h"><span class="im">"fractions.h"</span></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>scalar f<span class="op">[];</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> filename<span class="op">[</span><span class="dv">80</span><span class="op">];</span></span></code></pre></div></div>
-                <h3 id="output_facets_v2">output_facets_v2</h3>
-                <p>Extracts and outputs the facets (interface
-                segments/polygons) from a volume fraction field. This
-                function implements a marching squares/cubes-like
-                algorithm to reconstruct interfaces from volume fraction
-                data.</p>
-                <p>The function iterates through all grid cells and
-                identifies those containing an interface (where the
-                volume fraction is between 0 and 1). For each interface
-                cell, it: 1. Computes the interface normal using
-                neighboring cell data 2. Calculates the plane constant α
-                for the linear interface approximation 3. Extracts the
-                intersection points between the interface and cell edges
-                4. Outputs the facet vertices to the specified file</p>
-                <h4 id="parameters">Parameters</h4>
-                <ul>
-                <li><code>c</code>: Volume fraction scalar field
-                containing the interface data</li>
-                <li><code>fp</code>: Output file pointer for writing
-                facet coordinates (default: stdout)</li>
-                <li><code>s</code>: Face vector field for surface
-                tension calculations (default: {{-1}})</li>
-                </ul>
-                <h4 id="output-format">Output Format</h4>
-                <p>The output format depends on the spatial dimension: -
-                <strong>1D</strong>: Single x-coordinate of the
-                interface position - <strong>2D</strong>: Line segments
-                as pairs of (x,y) coordinates, blank line separated -
-                <strong>3D</strong>: Polygon vertices as (x,y,z)
-                coordinates, blank line separated</p>
-                <h4 id="implementation-notes">Implementation Notes</h4>
-                <ul>
-                <li>Only processes cells with volume fraction in range
-                (1e-6, 1-1e-6) to avoid numerical issues near pure
-                phases</li>
-                <li>Uses the PLIC (Piecewise Linear Interface
-                Calculation) method for interface reconstruction</li>
-                <li>Facet extraction tolerance is set to 1.1 for robust
-                polygon generation in 3D cases</li>
-                </ul>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>trace</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> output_facets_v2<span class="op">(</span>scalar c<span class="op">,</span> <span class="dt">FILE</span> <span class="op">*</span> fp <span class="op">=</span> stdout<span class="op">,</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                      face vector s <span class="op">=</span> <span class="op">{{-</span><span class="dv">1</span><span class="op">}})</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  foreach<span class="op">()</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>c<span class="op">[]</span> <span class="op">&gt;</span> <span class="fl">1e-6</span> <span class="op">&amp;&amp;</span> c<span class="op">[]</span> <span class="op">&lt;</span> <span class="fl">1.</span> <span class="op">-</span> <span class="fl">1e-6</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>      coord n <span class="op">=</span> facet_normal<span class="op">(</span>point<span class="op">,</span> c<span class="op">,</span> s<span class="op">);</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">double</span> alpha <span class="op">=</span> plane_alpha<span class="op">(</span>c<span class="op">[],</span> n<span class="op">);</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#if dimension ==</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      fprintf<span class="op">(</span>fp<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%g\n</span><span class="st">&quot;</span><span class="op">,</span> x <span class="op">+</span> Delta<span class="op">*</span>alpha<span class="op">/</span>n<span class="op">.</span>x<span class="op">);</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#elif dimension ==</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      coord segment<span class="op">[</span><span class="dv">2</span><span class="op">];</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> <span class="op">(</span>facets<span class="op">(</span>n<span class="op">,</span> alpha<span class="op">,</span> segment<span class="op">)</span> <span class="op">==</span> <span class="dv">2</span><span class="op">)</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>fp<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%g</span><span class="st"> </span><span class="sc">%g\n%g</span><span class="st"> </span><span class="sc">%g\n\n</span><span class="st">&quot;</span><span class="op">,</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                x <span class="op">+</span> segment<span class="op">[</span><span class="dv">0</span><span class="op">].</span>x<span class="op">*</span>Delta<span class="op">,</span> y <span class="op">+</span> segment<span class="op">[</span><span class="dv">0</span><span class="op">].</span>y<span class="op">*</span>Delta<span class="op">,</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                x <span class="op">+</span> segment<span class="op">[</span><span class="dv">1</span><span class="op">].</span>x<span class="op">*</span>Delta<span class="op">,</span> y <span class="op">+</span> segment<span class="op">[</span><span class="dv">1</span><span class="op">].</span>y<span class="op">*</span>Delta<span class="op">);</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="pp">#else </span><span class="co">// dimension ==</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>      coord v<span class="op">[</span><span class="dv">12</span><span class="op">];</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">int</span> m <span class="op">=</span> facets<span class="op">(</span>n<span class="op">,</span> alpha<span class="op">,</span> v<span class="op">,</span> <span class="fl">1.1</span><span class="op">);</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> m<span class="op">;</span> i<span class="op">++)</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>fp<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%g</span><span class="st"> </span><span class="sc">%g</span><span class="st"> </span><span class="sc">%g\n</span><span class="st">&quot;</span><span class="op">,</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>                x <span class="op">+</span> v<span class="op">[</span>i<span class="op">].</span>x<span class="op">*</span>Delta<span class="op">,</span> y <span class="op">+</span> v<span class="op">[</span>i<span class="op">].</span>y<span class="op">*</span>Delta<span class="op">,</span> z <span class="op">+</span> v<span class="op">[</span>i<span class="op">].</span>z<span class="op">*</span>Delta<span class="op">);</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> <span class="op">(</span>m <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        fputc<span class="op">(</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">,</span> fp<span class="op">);</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  fflush<span class="op">(</span>fp<span class="op">);</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></div>
-                <h3 id="main">main</h3>
-                <p>Entry point for the facet extraction tool. Processes
-                a saved simulation file specified as a command-line
-                argument and outputs the extracted facets to standard
-                error.</p>
-                <h4 id="command-line-usage">Command Line Usage</h4>
-                <div class="code-block-container"><pre><code>./program_name simulation_file.dump</code></pre></div>
-                <h4 id="parameters-1">Parameters</h4>
-                <ul>
-                <li><code>a</code>: Number of command line
-                arguments</li>
-                <li><code>arguments</code>: Array of command line
-                argument strings
-                <ul>
-                <li><code>arguments[1]</code>: Path to the input
-                simulation file</li>
-                </ul></li>
-                </ul>
-                <h4 id="processing-steps">Processing Steps</h4>
-                <ol type="1">
-                <li>Reads the filename from command line arguments</li>
-                <li>Sets boundary conditions for the volume fraction
-                field</li>
-                <li>Restores the simulation state from the saved
-                file</li>
-                <li>Ensures proper prolongation operators for adaptive
-                mesh refinement</li>
-                <li>Calls output_facets_v2 to extract and output
-                interface facets</li>
-                </ol>
-                <h4 id="boundary-conditions">Boundary Conditions</h4>
-                <ul>
-                <li>Bottom boundary: Dirichlet condition with f = 1
-                (fully filled)</li>
-                </ul>
-                <h4 id="tree-grid-handling">Tree Grid Handling</h4>
-                <p>For adaptive (tree) grids, the function ensures that
-                the volume fraction field uses the appropriate
-                <code>fraction_refine</code> prolongation operator. This
-                is crucial for maintaining conservation properties
-                during mesh refinement and coarsening operations.</p>
-                <h4 id="output">Output</h4>
-                <p>Interface facets are written to standard error (ferr)
-                in a format suitable for visualization with tools like
-                gnuplot or paraview.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">char</span> <span class="dt">const</span> <span class="op">*</span>arguments<span class="op">[])</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  sprintf<span class="op">(</span>filename<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> arguments<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  f<span class="op">[</span>bottom<span class="op">]</span> <span class="op">=</span> dirichlet<span class="op">(</span><span class="fl">1.</span><span class="op">);</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  restore<span class="op">(</span>file<span class="op">=</span>filename<span class="op">);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#if TREE</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Ensure proper prolongation for volume fraction fields on adaptive grids</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> <span class="op">(*</span> prolongation<span class="op">)(</span>Point<span class="op">,</span> scalar<span class="op">)</span> <span class="op">=</span> f<span class="op">.</span>prolongation<span class="op">;</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span>prolongation <span class="op">!=</span> fraction_refine<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    f<span class="op">.</span>prolongation <span class="op">=</span> fraction_refine<span class="op">;</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    f<span class="op">.</span>dirty <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="pp">#endif </span><span class="co">// TREE</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  output_facets_v2<span class="op">(</span>f<span class="op">,</span> ferr<span class="op">);</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></div>
             </div>
         </main>
 

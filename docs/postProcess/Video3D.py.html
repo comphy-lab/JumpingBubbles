@@ -205,7 +205,7 @@
   <meta name="description" content="Basilisk C Snapshot Visualization Script This script processes Basilisk C simulation output files to generate 3D visualizations of multiphase flow simulation...">
   <meta name="author" content="CoMPhy Lab">
   <meta name="robots" content="index, follow">
-  <meta name="keywords" content="create_polydata, get_grid, main, parse_vertex, process_and_save_image, process_cells, reflect_mesh, run_process, that, video3d">
+  <meta name="keywords" content="create_polydata, get_facets_3d, get_grid, main, parse_vertex, process_cells, process_single_time_step, run_process, that, video3d">
   <meta name="msapplication-TileColor" content="#da532c">
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-title" content="CoMPhy Lab">
@@ -337,6 +337,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>window.repoName = "JumpingBubbles";</script>
@@ -427,349 +428,300 @@
                     </a>
                 </div>
                 
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -*- coding: utf-8 -*-</span></span></code></pre></div></div>
-                <p>Basilisk C Snapshot Visualization Script</p>
-                <p>This script processes Basilisk C simulation output
-                files to generate 3D visualizations of multiphase flow
-                simulations. It reads cell and facet data from
-                intermediate snapshot files, creates 3D meshes using
-                PyVista, and saves rendered images for animation
-                production.</p>
-                <p>The script uses multiprocessing to handle large
-                datasets efficiently and includes memory management
-                strategies to prevent out-of-memory errors during batch
-                processing.</p>
-                <p>Usage: python visualize_snapshots.py</p>
-                <p>Dependencies: - numpy: Array processing - pyvista: 3D
-                visualization and mesh handling - multiprocessing:
-                Parallel processing - Basilisk C executables:
-                getCells_bottomPlate, getFacets3D</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> subprocess <span class="im">as</span> sp</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pyvista <span class="im">as</span> pv</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> multiprocessing</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gc  <span class="co"># Garbage collection</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Configuration and Settings</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Camera configuration for consistent visualization</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>CAMERA_CONFIG <span class="op">=</span> {</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;position&quot;</span>: (<span class="fl">7.75</span>, <span class="fl">3.50</span>, <span class="op">-</span><span class="fl">2.50</span>),</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;focal_point&quot;</span>: (<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>),</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;up_vector&quot;</span>: (<span class="op">-</span><span class="fl">0.30</span>, <span class="fl">0.95</span>, <span class="fl">0.025</span>),</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;parallel_scale&quot;</span>: <span class="fl">2.2</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Reflection planes for symmetry operations</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>REFLECTION_NORMALS <span class="op">=</span> {</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;x&#39;</span>: [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>],</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;z&#39;</span>: [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Utility Functions</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parse_vertex(vertex_str):</span></code></pre></div></div>
-                <p>Parse a vertex string into a numpy array.</p>
-                <p>Converts space-separated string coordinates into a
-                numpy array for 3D point representation.</p>
-                <p>Args: vertex_str (str): Space-separated vertex
-                coordinates (e.g., “1.0 2.0 3.0”)</p>
-                <p>Returns: np.ndarray: 3D coordinate array</p>
-                <p>Example: &gt;&gt;&gt; parse_vertex(“1.0 2.0 3.0”)
-                array([1., 2., 3.])</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.fromstring(vertex_str, sep<span class="op">=</span><span class="st">&#39; &#39;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_process(command):</span></code></pre></div></div>
-                <p>Execute a Basilisk C utility and capture its
-                output.</p>
-                <p>Runs external Basilisk processing tools and returns
-                the stderr output, which contains the processed
-                geometric data.</p>
-                <p>Args: command (list): Command and arguments to
-                execute</p>
-                <p>Returns: str: Decoded stderr output containing
-                geometric data</p>
-                <p>Raises: subprocess.CalledProcessError: If the
-                external command fails</p>
-                <p>Note: Basilisk C utilities output data to stderr by
-                convention</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> sp.Popen(command, stdout<span class="op">=</span>sp.PIPE, stderr<span class="op">=</span>sp.PIPE)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    stdout, stderr <span class="op">=</span> p.communicate()</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> p.returncode <span class="op">!=</span> <span class="dv">0</span>:</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        error_msg <span class="op">=</span> stdout.decode(<span class="st">&quot;utf-8&quot;</span>) <span class="cf">if</span> stdout <span class="cf">else</span> stderr.decode(<span class="st">&quot;utf-8&quot;</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> sp.CalledProcessError(p.returncode, command[<span class="dv">0</span>], output<span class="op">=</span>error_msg)</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> stderr.decode(<span class="st">&quot;utf-8&quot;</span>).strip()</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Mesh Creation Functions</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> create_polydata(points, lines_array, faces_array):</span></code></pre></div></div>
-                <p>Create a PyVista PolyData object from points and
-                connectivity arrays.</p>
-                <p>Constructs a complete mesh representation with
-                vertices, edges, and faces for visualization
-                purposes.</p>
-                <p>Args: points (list): List of 3D points defining
-                vertices lines_array (np.ndarray): Connectivity array
-                for line elements faces_array (np.ndarray): Connectivity
-                array for face elements</p>
-                <p>Returns: pv.PolyData: Complete mesh object ready for
-                visualization</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>    polydata <span class="op">=</span> pv.PolyData()</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    polydata.points <span class="op">=</span> np.array(points)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    polydata.lines <span class="op">=</span> lines_array</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    polydata.faces <span class="op">=</span> faces_array</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> polydata</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> process_cells(cell_data):</span></code></pre></div></div>
-                <p>Process cell data from Basilisk output into PyVista
-                meshes.</p>
-                <p>Parses the cell structure data and creates individual
-                cell meshes representing the computational grid
-                elements.</p>
-                <p>Args: cell_data (str): Raw cell data from
-                getCells_bottomPlate output</p>
-                <p>Returns: list: List of PyVista PolyData objects
-                representing cells</p>
-                <p>Note: Assumes rectangular cells with standard
-                connectivity pattern</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Standard connectivity for rectangular cells</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    lines_array <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">0</span>]], dtype<span class="op">=</span>np.int32)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    faces_array <span class="op">=</span> np.array([[<span class="dv">4</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]], dtype<span class="op">=</span>np.int32)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Parse cell data blocks separated by double newlines</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    cells <span class="op">=</span> [[parse_vertex(point) <span class="cf">for</span> point <span class="kw">in</span> cell.split(<span class="st">&#39;</span><span class="ch">\n</span><span class="st">&#39;</span>)] </span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>             <span class="cf">for</span> cell <span class="kw">in</span> cell_data.split(<span class="st">&#39;</span><span class="ch">\n\n</span><span class="st">&#39;</span>)]</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [create_polydata(cell, lines_array, faces_array) <span class="cf">for</span> cell <span class="kw">in</span> cells]</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> process_facets(facet_data):</span></code></pre></div></div>
-                <p>Process facet data into a single unified mesh.</p>
-                <p>Converts facet vertex data into an indexed mesh
-                representation, eliminating duplicate vertices for
-                efficiency. This is typically used for interface
-                reconstruction in multiphase flows.</p>
-                <p>Args: facet_data (str): Raw facet data from
-                getFacets3D output</p>
-                <p>Returns: pv.PolyData: Unified mesh containing all
-                facets</p>
-                <p>Performance: Uses dictionary-based vertex indexing to
-                avoid duplicate points, reducing memory usage for large
-                datasets.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>    vertex_to_index <span class="op">=</span> {}</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    points, cells <span class="op">=</span> [], []</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> facet <span class="kw">in</span> facet_data.split(<span class="st">&#39;</span><span class="ch">\n\n</span><span class="st">&#39;</span>):</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        cell <span class="op">=</span> []</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> vertex_str <span class="kw">in</span> facet.split(<span class="st">&#39;</span><span class="ch">\n</span><span class="st">&#39;</span>):</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>            vertex <span class="op">=</span> parse_vertex(vertex_str)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            vertex_tuple <span class="op">=</span> <span class="bu">tuple</span>(vertex)  <span class="co"># Convert to hashable type</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>            </span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Index unique vertices</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> vertex_tuple <span class="kw">not</span> <span class="kw">in</span> vertex_to_index:</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>                vertex_to_index[vertex_tuple] <span class="op">=</span> <span class="bu">len</span>(points)</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>                points.append(vertex)</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>            cell.append(vertex_to_index[vertex_tuple])</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Build VTK-style connectivity array</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        cells.extend([<span class="bu">len</span>(cell)] <span class="op">+</span> cell)</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pv.PolyData(np.array(points, dtype<span class="op">=</span>np.float64), </span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>                      faces<span class="op">=</span>np.array(cells, dtype<span class="op">=</span>np.int32))</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reflect_mesh(mesh, normals):</span></code></pre></div></div>
-                <p>Apply reflection symmetry operations to a mesh.</p>
-                <p>Creates reflected copies of the mesh across specified
-                planes to reconstruct the full domain from
-                symmetry-reduced simulations.</p>
-                <p>Args: mesh (pv.PolyData): Original mesh to reflect
-                normals (dict): Dictionary mapping labels to normal
-                vectors</p>
-                <p>Returns: pv.PolyData: Combined mesh including all
-                reflections</p>
-                <p>Note: Reflections are applied sequentially and merged
-                with the original</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> normal <span class="kw">in</span> normals.values():</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>        mesh <span class="op">=</span> mesh.merge(mesh.reflect(normal))</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mesh</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Main Processing Functions</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_grid(filename):</span></code></pre></div></div>
-                <p>Extract and process computational grid from Basilisk
-                snapshot.</p>
-                <p>Reads cell data from a snapshot file and constructs
-                the visualization mesh for the computational grid,
-                applying symmetry operations.</p>
-                <p>Args: filename (str): Path to Basilisk snapshot
-                file</p>
-                <p>Returns: pv.PolyData: Complete grid mesh with
-                reflections applied</p>
-                <p>Note: Requires getCells_bottomPlate executable in the
-                working directory</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    cell_data <span class="op">=</span> run_process([<span class="st">&quot;./getCells_bottomPlate&quot;</span>, filename])</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    cells <span class="op">=</span> process_cells(cell_data)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    mesh <span class="op">=</span> pv.MultiBlock(cells).combine()</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> reflect_mesh(mesh, REFLECTION_NORMALS)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_facets_3d(filename):</span></code></pre></div></div>
-                <p>Extract and process 3D interface facets from Basilisk
-                snapshot.</p>
-                <p>Reads facet data representing fluid interfaces and
-                constructs the visualization mesh with symmetry
-                operations applied.</p>
-                <p>Args: filename (str): Path to Basilisk snapshot
-                file</p>
-                <p>Returns: pv.PolyData: Complete interface mesh with
-                reflections</p>
-                <p>Note: Requires getFacets3D executable in the working
-                directory</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>    facet_data <span class="op">=</span> run_process([<span class="st">&quot;./getFacets3D&quot;</span>, filename])</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    mesh <span class="op">=</span> process_facets(facet_data)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> reflect_mesh(mesh, REFLECTION_NORMALS)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> process_and_save_image(t, base_filename, image_folder):</span></code></pre></div></div>
-                <p>Process a single time step and generate visualization
-                image.</p>
-                <p>Reads simulation data for a specific time, creates 3D
-                visualization with grid and interface meshes, and saves
-                the rendered image.</p>
-                <p>Args: t (float): Simulation time base_filename (str):
-                Template filename with format specifier image_folder
-                (str): Output directory for images</p>
-                <p>Performance: Includes explicit garbage collection to
-                manage memory usage during batch processing of large
-                datasets.</p>
-                <p>Note: Skips processing if output image already exists
-                or input file is missing. Uses off-screen rendering for
-                headless operation.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>    filename <span class="op">=</span> base_filename <span class="op">%</span> t</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    image_filename <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>image_folder<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span><span class="bu">int</span>(t<span class="op">*</span><span class="fl">1e4</span>)<span class="sc">:06d}</span><span class="ss">.png&quot;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Check file existence</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> os.path.exists(filename):</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;File </span><span class="sc">{</span>filename<span class="sc">}</span><span class="ss"> does not exist&quot;</span>)</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> os.path.exists(image_filename):</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;Image </span><span class="sc">{</span>image_filename<span class="sc">}</span><span class="ss"> already exists&quot;</span>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;Processing t = </span><span class="sc">{</span>t<span class="sc">}</span><span class="ss">&quot;</span>)</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Process mesh data</span></span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    cells <span class="op">=</span> get_grid(filename)</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    poly_data <span class="op">=</span> get_facets_3d(filename)</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Configure off-screen renderer</span></span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    plotter <span class="op">=</span> pv.Plotter(off_screen<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Add mesh components with different styles</span></span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        plotter.add_mesh(cells, color<span class="op">=</span><span class="st">&#39;grey&#39;</span>)  <span class="co"># Solid grid</span></span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>        plotter.add_mesh(cells, color<span class="op">=</span><span class="st">&#39;black&#39;</span>, style<span class="op">=</span><span class="st">&#39;wireframe&#39;</span>)  <span class="co"># Grid edges</span></span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>        plotter.add_mesh(poly_data, color<span class="op">=</span><span class="st">&#39;orange&#39;</span>)  <span class="co"># Interface</span></span>
-<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Apply camera configuration</span></span>
-<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>        plotter.camera.position <span class="op">=</span> CAMERA_CONFIG[<span class="st">&quot;position&quot;</span>]</span>
-<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>        plotter.camera.focal_point <span class="op">=</span> CAMERA_CONFIG[<span class="st">&quot;focal_point&quot;</span>]</span>
-<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>        plotter.camera.up <span class="op">=</span> CAMERA_CONFIG[<span class="st">&quot;up_vector&quot;</span>]</span>
-<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>        plotter.camera.parallel_scale <span class="op">=</span> CAMERA_CONFIG[<span class="st">&quot;parallel_scale&quot;</span>]</span>
-<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Add timestamp annotation</span></span>
-<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>        plotter.add_text(<span class="ss">f&quot;t = </span><span class="sc">{</span>t<span class="sc">:.2f}</span><span class="ss">&quot;</span>, position<span class="op">=</span><span class="st">&#39;upper_right&#39;</span>, </span>
-<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>                        font_size<span class="op">=</span><span class="dv">15</span>, color<span class="op">=</span><span class="st">&#39;black&#39;</span>, font_file<span class="op">=</span><span class="st">&#39;cmunrm.ttf&#39;</span>)</span>
-<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Render and save</span></span>
-<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>        plotter.screenshot(image_filename)</span>
-<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>        plotter.close()</span>
-<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> e:</span>
-<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;Error processing t = </span><span class="sc">{</span>t<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">str</span>(e)<span class="sc">}</span><span class="ss">&quot;</span>)</span>
-<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">finally</span>:</span>
-<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Explicit memory cleanup for large datasets</span></span>
-<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>        <span class="kw">del</span> cells, poly_data, plotter</span>
-<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>        gc.collect()</span>
-<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> process_single_time_step(args):</span></code></pre></div></div>
-                <p>Wrapper function for multiprocessing pool.</p>
-                <p>Unpacks arguments and calls the main processing
-                function, ensuring proper garbage collection after each
-                process.</p>
-                <p>Args: args (tuple): Packed arguments for
-                process_and_save_image</p>
-                <p>Note: Additional garbage collection helps prevent
-                memory accumulation in long-running batch processes.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>    process_and_save_image(<span class="op">*</span>args)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    gc.collect()</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Main Execution</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co"># ===============================</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span></code></pre></div></div>
-                <p>Main function that drives the script execution.</p>
-                <p>Sets up the processing pipeline for batch
-                visualization of Basilisk snapshots, using
-                multiprocessing to handle multiple time steps in
-                parallel. Creates output directory and manages the
-                processing pool.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Configuration</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    base_filename <span class="op">=</span> <span class="st">&quot;intermediate/snapshot-</span><span class="sc">%5.4f</span><span class="st">&quot;</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    image_folder <span class="op">=</span> <span class="st">&quot;Video&quot;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Time stepping parameters</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    time_step <span class="op">=</span> <span class="fl">0.01</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    end_time <span class="op">=</span> <span class="dv">8</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Create output directory</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> os.path.exists(image_folder):</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>        os.makedirs(image_folder)</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Generate time steps</span></span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    time_steps <span class="op">=</span> np.arange(<span class="dv">0</span>, end_time <span class="op">+</span> time_step, time_step)</span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> [(t, base_filename, image_folder) <span class="cf">for</span> t <span class="kw">in</span> time_steps]</span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Process in parallel with limited pool size for memory management</span></span>
-<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># </span><span class="al">TODO</span><span class="co">: Make number of processes configurable via command line</span></span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> multiprocessing.Pool(processes<span class="op">=</span><span class="dv">2</span>) <span class="im">as</span> pool:</span>
-<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>        pool.<span class="bu">map</span>(process_single_time_step, args)</span>
-<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&#39;__main__&#39;</span>:</span>
-<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div></div>
+                <div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># -*- coding: utf-8 -*-</span></span></code></pre></div></div>
+<p>Basilisk C Snapshot Visualization Script</p>
+<p>This script processes Basilisk C simulation output files to generate
+3D visualizations of multiphase flow simulations. It reads cell and
+facet data from intermediate snapshot files, creates 3D meshes using
+PyVista, and saves rendered images for animation production.</p>
+<p>The script uses multiprocessing to handle large datasets efficiently
+and includes memory management strategies to prevent out-of-memory
+errors during batch processing.</p>
+<p>Usage: python visualize_snapshots.py</p>
+<p>Dependencies: - numpy: Array processing - pyvista: 3D visualization
+and mesh handling - multiprocessing: Parallel processing - Basilisk C
+executables: getCells_bottomPlate, getFacets3D</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> subprocess <span class="im">as</span> sp</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> pyvista <span class="im">as</span> pv</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> os</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> multiprocessing</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> gc  <span class="co"># Garbage collection</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Configuration and Settings</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Camera configuration for consistent visualization</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>CAMERA_CONFIG <span class="op">=</span> {</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="st">"position"</span>: (<span class="fl">7.75</span>, <span class="fl">3.50</span>, <span class="op">-</span><span class="fl">2.50</span>),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="st">"focal_point"</span>: (<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="st">"up_vector"</span>: (<span class="op">-</span><span class="fl">0.30</span>, <span class="fl">0.95</span>, <span class="fl">0.025</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="st">"parallel_scale"</span>: <span class="fl">2.2</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>}</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Reflection planes for symmetry operations</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>REFLECTION_NORMALS <span class="op">=</span> {</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="st">'x'</span>: [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>],</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="st">'z'</span>: [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>}</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Utility Functions</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> parse_vertex(vertex_str):</span></code></pre></div></div>
+<p>Parse a vertex string into a numpy array.</p>
+<p>Converts space-separated string coordinates into a numpy array for 3D
+point representation.</p>
+<p>Args: vertex_str (str): Space-separated vertex coordinates (e.g.,
+“1.0 2.0 3.0”)</p>
+<p>Returns: np.ndarray: 3D coordinate array</p>
+<p>Example: &gt;&gt;&gt; parse_vertex(“1.0 2.0 3.0”) array([1., 2.,
+3.])</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> np.fromstring(vertex_str, sep<span class="op">=</span><span class="st">' '</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> run_process(command):</span></code></pre></div></div>
+<p>Execute a Basilisk C utility and capture its output.</p>
+<p>Runs external Basilisk processing tools and returns the stderr
+output, which contains the processed geometric data.</p>
+<p>Args: command (list): Command and arguments to execute</p>
+<p>Returns: str: Decoded stderr output containing geometric data</p>
+<p>Raises: subprocess.CalledProcessError: If the external command
+fails</p>
+<p>Note: Basilisk C utilities output data to stderr by convention</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    p <span class="op">=</span> sp.Popen(command, stdout<span class="op">=</span>sp.PIPE, stderr<span class="op">=</span>sp.PIPE)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    stdout, stderr <span class="op">=</span> p.communicate()</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> p.returncode <span class="op">!=</span> <span class="dv">0</span>:</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        error_msg <span class="op">=</span> stdout.decode(<span class="st">"utf-8"</span>) <span class="cf">if</span> stdout <span class="cf">else</span> stderr.decode(<span class="st">"utf-8"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">raise</span> sp.CalledProcessError(p.returncode, command[<span class="dv">0</span>], output<span class="op">=</span>error_msg)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> stderr.decode(<span class="st">"utf-8"</span>).strip()</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Mesh Creation Functions</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> create_polydata(points, lines_array, faces_array):</span></code></pre></div></div>
+<p>Create a PyVista PolyData object from points and connectivity
+arrays.</p>
+<p>Constructs a complete mesh representation with vertices, edges, and
+faces for visualization purposes.</p>
+<p>Args: points (list): List of 3D points defining vertices lines_array
+(np.ndarray): Connectivity array for line elements faces_array
+(np.ndarray): Connectivity array for face elements</p>
+<p>Returns: pv.PolyData: Complete mesh object ready for
+visualization</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    polydata <span class="op">=</span> pv.PolyData()</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    polydata.points <span class="op">=</span> np.array(points)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    polydata.lines <span class="op">=</span> lines_array</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    polydata.faces <span class="op">=</span> faces_array</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> polydata</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> process_cells(cell_data):</span></code></pre></div></div>
+<p>Process cell data from Basilisk output into PyVista meshes.</p>
+<p>Parses the cell structure data and creates individual cell meshes
+representing the computational grid elements.</p>
+<p>Args: cell_data (str): Raw cell data from getCells_bottomPlate
+output</p>
+<p>Returns: list: List of PyVista PolyData objects representing
+cells</p>
+<p>Note: Assumes rectangular cells with standard connectivity
+pattern</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Standard connectivity for rectangular cells</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    lines_array <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">0</span>]], dtype<span class="op">=</span>np.int32)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    faces_array <span class="op">=</span> np.array([[<span class="dv">4</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]], dtype<span class="op">=</span>np.int32)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    </span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Parse cell data blocks separated by double newlines</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    cells <span class="op">=</span> [[parse_vertex(point) <span class="cf">for</span> point <span class="kw">in</span> cell.split(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>)] </span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             <span class="cf">for</span> cell <span class="kw">in</span> cell_data.split(<span class="st">'</span><span class="ch">\n\n</span><span class="st">'</span>)]</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    </span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> [create_polydata(cell, lines_array, faces_array) <span class="cf">for</span> cell <span class="kw">in</span> cells]</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> process_facets(facet_data):</span></code></pre></div></div>
+<p>Process facet data into a single unified mesh.</p>
+<p>Converts facet vertex data into an indexed mesh representation,
+eliminating duplicate vertices for efficiency. This is typically used
+for interface reconstruction in multiphase flows.</p>
+<p>Args: facet_data (str): Raw facet data from getFacets3D output</p>
+<p>Returns: pv.PolyData: Unified mesh containing all facets</p>
+<p>Performance: Uses dictionary-based vertex indexing to avoid duplicate
+points, reducing memory usage for large datasets.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    vertex_to_index <span class="op">=</span> {}</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    points, cells <span class="op">=</span> [], []</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    </span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> facet <span class="kw">in</span> facet_data.split(<span class="st">'</span><span class="ch">\n\n</span><span class="st">'</span>):</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        cell <span class="op">=</span> []</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">for</span> vertex_str <span class="kw">in</span> facet.split(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>):</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            vertex <span class="op">=</span> parse_vertex(vertex_str)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            vertex_tuple <span class="op">=</span> <span class="bu">tuple</span>(vertex)  <span class="co"># Convert to hashable type</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            </span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="co"># Index unique vertices</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> vertex_tuple <span class="kw">not</span> <span class="kw">in</span> vertex_to_index:</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                vertex_to_index[vertex_tuple] <span class="op">=</span> <span class="bu">len</span>(points)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                points.append(vertex)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            cell.append(vertex_to_index[vertex_tuple])</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        </span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="co"># Build VTK-style connectivity array</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        cells.extend([<span class="bu">len</span>(cell)] <span class="op">+</span> cell)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    </span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> pv.PolyData(np.array(points, dtype<span class="op">=</span>np.float64), </span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                      faces<span class="op">=</span>np.array(cells, dtype<span class="op">=</span>np.int32))</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> reflect_mesh(mesh, normals):</span></code></pre></div></div>
+<p>Apply reflection symmetry operations to a mesh.</p>
+<p>Creates reflected copies of the mesh across specified planes to
+reconstruct the full domain from symmetry-reduced simulations.</p>
+<p>Args: mesh (pv.PolyData): Original mesh to reflect normals (dict):
+Dictionary mapping labels to normal vectors</p>
+<p>Returns: pv.PolyData: Combined mesh including all reflections</p>
+<p>Note: Reflections are applied sequentially and merged with the
+original</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> normal <span class="kw">in</span> normals.values():</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        mesh <span class="op">=</span> mesh.merge(mesh.reflect(normal))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> mesh</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Main Processing Functions</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> get_grid(filename):</span></code></pre></div></div>
+<p>Extract and process computational grid from Basilisk snapshot.</p>
+<p>Reads cell data from a snapshot file and constructs the visualization
+mesh for the computational grid, applying symmetry operations.</p>
+<p>Args: filename (str): Path to Basilisk snapshot file</p>
+<p>Returns: pv.PolyData: Complete grid mesh with reflections applied</p>
+<p>Note: Requires getCells_bottomPlate executable in the working
+directory</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    cell_data <span class="op">=</span> run_process([<span class="st">"./getCells_bottomPlate"</span>, filename])</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    cells <span class="op">=</span> process_cells(cell_data)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    mesh <span class="op">=</span> pv.MultiBlock(cells).combine()</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> reflect_mesh(mesh, REFLECTION_NORMALS)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> get_facets_3d(filename):</span></code></pre></div></div>
+<p>Extract and process 3D interface facets from Basilisk snapshot.</p>
+<p>Reads facet data representing fluid interfaces and constructs the
+visualization mesh with symmetry operations applied.</p>
+<p>Args: filename (str): Path to Basilisk snapshot file</p>
+<p>Returns: pv.PolyData: Complete interface mesh with reflections</p>
+<p>Note: Requires getFacets3D executable in the working directory</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    facet_data <span class="op">=</span> run_process([<span class="st">"./getFacets3D"</span>, filename])</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    mesh <span class="op">=</span> process_facets(facet_data)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> reflect_mesh(mesh, REFLECTION_NORMALS)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> process_and_save_image(t, base_filename, image_folder):</span></code></pre></div></div>
+<p>Process a single time step and generate visualization image.</p>
+<p>Reads simulation data for a specific time, creates 3D visualization
+with grid and interface meshes, and saves the rendered image.</p>
+<p>Args: t (float): Simulation time base_filename (str): Template
+filename with format specifier image_folder (str): Output directory for
+images</p>
+<p>Performance: Includes explicit garbage collection to manage memory
+usage during batch processing of large datasets.</p>
+<p>Note: Skips processing if output image already exists or input file
+is missing. Uses off-screen rendering for headless operation.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    filename <span class="op">=</span> base_filename <span class="op">%</span> t</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    image_filename <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>image_folder<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span><span class="bu">int</span>(t<span class="op">*</span><span class="fl">1e4</span>)<span class="sc">:06d}</span><span class="ss">.png"</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    </span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Check file existence</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> os.path.exists(filename):</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">print</span>(<span class="ss">f"File </span><span class="sc">{</span>filename<span class="sc">}</span><span class="ss"> does not exist"</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> os.path.exists(image_filename):</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">print</span>(<span class="ss">f"Image </span><span class="sc">{</span>image_filename<span class="sc">}</span><span class="ss"> already exists"</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    </span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="bu">print</span>(<span class="ss">f"Processing t = </span><span class="sc">{</span>t<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Process mesh data</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    cells <span class="op">=</span> get_grid(filename)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    poly_data <span class="op">=</span> get_facets_3d(filename)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Configure off-screen renderer</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    plotter <span class="op">=</span> pv.Plotter(off_screen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">try</span>:</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="co"># Add mesh components with different styles</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.add_mesh(cells, color<span class="op">=</span><span class="st">'grey'</span>)  <span class="co"># Solid grid</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.add_mesh(cells, color<span class="op">=</span><span class="st">'black'</span>, style<span class="op">=</span><span class="st">'wireframe'</span>)  <span class="co"># Grid edges</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.add_mesh(poly_data, color<span class="op">=</span><span class="st">'orange'</span>)  <span class="co"># Interface</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="co"># Apply camera configuration</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.camera.position <span class="op">=</span> CAMERA_CONFIG[<span class="st">"position"</span>]</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.camera.focal_point <span class="op">=</span> CAMERA_CONFIG[<span class="st">"focal_point"</span>]</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.camera.up <span class="op">=</span> CAMERA_CONFIG[<span class="st">"up_vector"</span>]</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.camera.parallel_scale <span class="op">=</span> CAMERA_CONFIG[<span class="st">"parallel_scale"</span>]</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="co"># Add timestamp annotation</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.add_text(<span class="ss">f"t = </span><span class="sc">{</span>t<span class="sc">:.2f}</span><span class="ss">"</span>, position<span class="op">=</span><span class="st">'upper_right'</span>, </span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                        font_size<span class="op">=</span><span class="dv">15</span>, color<span class="op">=</span><span class="st">'black'</span>, font_file<span class="op">=</span><span class="st">'cmunrm.ttf'</span>)</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        </span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="co"># Render and save</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.screenshot(image_filename)</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        plotter.close()</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        </span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> e:</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">print</span>(<span class="ss">f"Error processing t = </span><span class="sc">{</span>t<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">str</span>(e)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        </span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">finally</span>:</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="co"># Explicit memory cleanup for large datasets</span></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">del</span> cells, poly_data, plotter</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        gc.collect()</span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> process_single_time_step(args):</span></code></pre></div></div>
+<p>Wrapper function for multiprocessing pool.</p>
+<p>Unpacks arguments and calls the main processing function, ensuring
+proper garbage collection after each process.</p>
+<p>Args: args (tuple): Packed arguments for process_and_save_image</p>
+<p>Note: Additional garbage collection helps prevent memory accumulation
+in long-running batch processes.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    process_and_save_image(<span class="op">*</span>args)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    gc.collect()</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Main Execution</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># ===============================</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> main():</span></code></pre></div></div>
+<p>Main function that drives the script execution.</p>
+<p>Sets up the processing pipeline for batch visualization of Basilisk
+snapshots, using multiprocessing to handle multiple time steps in
+parallel. Creates output directory and manages the processing pool.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Configuration</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    base_filename <span class="op">=</span> <span class="st">"intermediate/snapshot-</span><span class="sc">%5.4f</span><span class="st">"</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    image_folder <span class="op">=</span> <span class="st">"Video"</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    </span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Time stepping parameters</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    time_step <span class="op">=</span> <span class="fl">0.01</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    end_time <span class="op">=</span> <span class="dv">8</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    </span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Create output directory</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> os.path.exists(image_folder):</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        os.makedirs(image_folder)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Generate time steps</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    time_steps <span class="op">=</span> np.arange(<span class="dv">0</span>, end_time <span class="op">+</span> time_step, time_step)</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    args <span class="op">=</span> [(t, base_filename, image_folder) <span class="cf">for</span> t <span class="kw">in</span> time_steps]</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># Process in parallel with limited pool size for memory management</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co"># </span><span class="al">TODO</span><span class="co">: Make number of processes configurable via command line</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">with</span> multiprocessing.Pool(processes<span class="op">=</span><span class="dv">2</span>) <span class="im">as</span> pool:</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        pool.<span class="bu">map</span>(process_single_time_step, args)</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">'__main__'</span>:</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    main()</span></code></pre></div></div>
+
             </div>
         </main>
 

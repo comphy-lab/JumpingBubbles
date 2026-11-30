@@ -337,6 +337,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>window.repoName = "JumpingBubbles";</script>
@@ -422,335 +423,243 @@
                                 
                 
                 <h1 id="jumping-bubbles">Jumping Bubbles</h1>
-                <p><a
-                href="https://doi.org/10.5281/zenodo.14602622"><img
-                src="https://zenodo.org/badge/744202007.svg"
-                alt="DOI" /></a> <a
-                href="https://www.gnu.org/licenses/gpl-3.0"><img
-                src="https://img.shields.io/badge/License-GPLv3-blue.svg"
-                alt="License: GPL v3" /></a> <a
-                href="https://www.python.org/downloads/"><img
-                src="https://img.shields.io/badge/python-3.7+-blue.svg"
-                alt="Python 3.7+" /></a> <a
-                href="https://www.openmp.org/"><img
-                src="https://img.shields.io/badge/OpenMP-enabled-brightgreen.svg"
-                alt="OpenMP" /></a> <a
-                href="https://www.open-mpi.org/"><img
-                src="https://img.shields.io/badge/MPI-enabled-brightgreen.svg"
-                alt="MPI" /></a> <a
-                href="https://github.com/comphy-lab/JumpingBubbles/issues"><img
-                src="https://img.shields.io/github/issues/comphy-lab/JumpingBubbles"
-                alt="GitHub issues" /></a> <a
-                href="https://github.com/comphy-lab/JumpingBubbles/pulls"><img
-                src="https://img.shields.io/github/issues-pr/comphy-lab/JumpingBubbles"
-                alt="GitHub pull requests" /></a> <a
-                href="https://github.com/comphy-lab/JumpingBubbles/releases"><img
-                src="https://img.shields.io/github/v/release/comphy-lab/JumpingBubbles"
-                alt="GitHub release" /></a> <a
-                href="https://comphy-lab.org/JumpingBubbles/"><img
-                src="https://img.shields.io/badge/docs-latest-brightgreen.svg"
-                alt="Documentation Status" /></a></p>
-                <p>A high-performance computational framework for
-                studying bubble coalescence and jumping phenomena on
-                substrates using <a href="http://basilisk.fr/">Basilisk
-                C</a>. This repository provides a complete suite of
-                simulation tools, post-processing utilities, and
-                validated test cases for investigating two-phase
-                free-surface flows with adaptive mesh refinement.</p>
-                <h2 id="key-features">Key Features</h2>
-                <h3
-                id="advanced-two-phase-flow-modeling"><strong>Advanced
-                Two-Phase Flow Modeling</strong></h3>
-                <ul>
-                <li>Volume of Fluid (VOF) method for sharp interface
-                tracking</li>
-                <li>Conservative momentum advection coupled with VOF
-                field</li>
-                <li>Accurate surface tension implementation using the
-                Brackbill method</li>
-                <li>Reduced gravity approach for specific physical
-                scenarios. This keeps the system of equations
-                well-balanced.</li>
-                </ul>
-                <h3
-                id="high-performance-computing"><strong>High-Performance
-                Computing</strong></h3>
-                <ul>
-                <li>Adaptive octree mesh refinement based on multiple
-                criteria:
-                <ul>
-                <li>Interface fraction gradients</li>
-                <li>Local curvature</li>
-                <li>Velocity field variations</li>
-                </ul></li>
-                <li>Parallel computation support:
-                <ul>
-                <li>OpenMP for shared-memory systems</li>
-                <li>MPI for distributed computing (HPC clusters)</li>
-                </ul></li>
-                </ul>
-                <h3
-                id="comprehensive-analysis-tools"><strong>Comprehensive
-                Analysis Tools</strong></h3>
-                <ul>
-                <li>Real-time monitoring of physical quantities</li>
-                <li>Advanced post-processing capabilities:
-                <ul>
-                <li>2D/3D visualization scripts</li>
-                <li>Interface reconstruction</li>
-                <li>Energy and momentum analysis</li>
-                <li>Trajectory tracking</li>
-                </ul></li>
-                </ul>
-                <h2 id="project-structure">Project Structure</h2>
-                <div class="repository-structure">
-                <ul>
-                <li><strong><a
-                href="http://basilisk.fr/src/">basilisk/src/</a></strong>
-                - # Core Basilisk C framework
-                <ul>
-                <li><strong><a
-                href="http://basilisk.fr/src/navier-stokes">navier-stokes/</a></strong>
-                - # Flow solvers
-                <ul>
-                <li><strong><a
-                href="http://basilisk.fr/src/navier-stokes/centered.h">centered.h</a></strong>
-                - # Main centered NS solver</li>
-                <li><strong><a
-                href="http://basilisk.fr/src/navier-stokes/conserving.h">conserving.h</a></strong>
-                - # Conservative form solver</li>
-                </ul></li>
-                <li><strong><a
-                href="http://basilisk.fr/src/two-phase*.h">two-phase*.h</a></strong>
-                - # Two-phase flow implementations</li>
-                <li><strong><a
-                href="http://basilisk.fr/src/vof.h">vof.h</a></strong> -
-                # Volume of Fluid method</li>
-                <li><strong><a
-                href="http://basilisk.fr/src/curvature.h">curvature.h</a></strong>
-                - # Interface property calculations</li>
-                <li><strong><a
-                href="http://basilisk.fr/src/tension.h">tension.h</a></strong>
-                - # Surface tension (Brackbill)</li>
-                <li><strong><a
-                href="http://basilisk.fr/src/integral.h">integral.h</a></strong>
-                - # Surface tension integral form</li>
-                <li><strong><a
-                href="http://basilisk.fr/src/viscosity.h">viscosity.h</a></strong>
-                - # Implicit viscous stress solver</li>
-                <li><strong><a
-                href="http://basilisk.fr/src/axi.h">axi.h</a></strong> -
-                # Axisymmetric computations</li>
-                </ul></li>
-                <li><strong><a href="src-local">src-local/</a></strong>
-                - # Project-specific modifications</li>
-                <li><strong><a
-                href="postProcess">postProcess/</a></strong> - #
-                Analysis and visualization
-                <ul>
-                <li><strong><a
-                href="postProcess/Video2DSlice.py.html">Video2DSlice.py</a></strong>
-                - # 2D slice animations</li>
-                <li><strong><a
-                href="postProcess/Video3D.py.html">Video3D.py</a></strong>
-                - # 3D visualization</li>
-                <li><strong><a
-                href="postProcess/Visualization3D.ipynb.html">Visualization3D.ipynb</a></strong>
-                - # Interactive 3D notebook</li>
-                <li><strong><a
-                href="postProcess/getFacets3D.c.html">getFacets3D.c</a></strong>
-                - # Interface extraction</li>
-                </ul></li>
-                <li><strong><a
-                href="simulationCases">simulationCases/</a></strong> - #
-                Validation cases
-                <ul>
-                <li><strong><a
-                href="simulationCases/JumpingBubbles.c.html">JumpingBubbles.c</a></strong>
-                - # Standard test case</li>
-                <li><strong><a
-                href="simulationCases/JumpingBubbles-hydrophilic.c.html">JumpingBubbles-hydrophilic.c</a></strong>
-                - # Hydrophilic substrate</li>
-                <li><strong><a
-                href="simulationCases/runCases*.sh.html">runCases*.sh</a></strong>
-                - # Execution scripts</li>
-                </ul></li>
-                </ul>
-                </div>
-                <h2 id="installation">Installation</h2>
-                <h3 id="prerequisites">Prerequisites</h3>
-                <ul>
-                <li>GCC compiler (version 7.0+)</li>
-                <li>MPI implementation (OpenMPI or MPICH)</li>
-                <li>Python 3.7+ (for post-processing)</li>
-                <li>Required Python packages: numpy, matplotlib,
-                scipy</li>
-                <li>Xcode Command Line Tools (for MacOS users)</li>
-                </ul>
-                <h3 id="setting-up-basilisk">Setting up Basilisk</h3>
-                <ol type="1">
-                <li><p>Clone this repository:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/comphy-lab/JumpingBubbles.git</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> JumpingBubbles</span></code></pre></div></div></li>
-                <li><p>Run the installation script:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./reset_install_requirements.sh</span></span></code></pre></div></div>
-                <p>This script will:</p>
-                <ul>
-                <li>Install Basilisk if not present (use
-                <code>--hard</code> flag for fresh installation)</li>
-                <li>Configure the environment automatically</li>
-                <li>Create <code>.project_config</code> with required
-                paths</li>
-                <li>Verify the installation</li>
-                </ul></li>
-                <li><p>Verify installation:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .project_config</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">--version</span></span></code></pre></div></div></li>
-                </ol>
-                <h2 id="usage">Usage</h2>
-                <h3 id="running-simulations">Running Simulations</h3>
-                <h4 id="local-development-openmp">Local Development
-                (OpenMP)</h4>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compile</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> <span class="at">-fopenmp</span> <span class="at">-I</span><span class="va">$(</span><span class="ex">PWD</span><span class="va">)</span>/src-local testCases/JumpingBubbles.c <span class="at">-o</span> JumpingBubbles <span class="at">-lm</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run with 4 threads</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">OMP_NUM_THREADS</span><span class="op">=</span>4</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./JumpingBubbles</span></span></code></pre></div></div>
-                <h4 id="hpc-deployment-mpi">HPC Deployment (MPI)</h4>
-                <ol type="1">
-                <li><p>Generate initial condition locally first</p></li>
-                <li><p>Compile with MPI support:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">CC99</span><span class="op">=</span><span class="st">&#39;mpicc -std=c99&#39;</span> <span class="ex">qcc</span> <span class="at">-Wall</span> <span class="at">-O2</span> <span class="at">-D_MPI</span><span class="op">=</span>1 <span class="at">-disable-dimensions</span> <span class="dt">\</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>-I<span class="va">$(</span><span class="ex">PWD</span><span class="va">)</span>/src-local testCases/JumpingBubbles.c <span class="at">-o</span> JumpingBubbles <span class="at">-lm</span></span></code></pre></div></div></li>
-                <li><p>Use provided Slurm script:
-                <code>testCases/runSnellius.sbatch</code></p></li>
-                </ol>
-                <h3 id="post-processing">Post-Processing</h3>
-                <h4 id="visualization">Visualization</h4>
-                <ol type="1">
-                <li><p>2D Slice Videos:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> postProcess/Video2DSlice.py <span class="op">&lt;</span>simulation_directory<span class="op">&gt;</span></span></code></pre></div></div></li>
-                <li><p>3D Visualization:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> postProcess/Video3D.py <span class="op">&lt;</span>simulation_directory<span class="op">&gt;</span></span></code></pre></div></div></li>
-                <li><p>Interactive Analysis:</p>
-                <ul>
-                <li>Open <code>postProcess/Visualization3D.ipynb</code>
-                in Jupyter</li>
-                </ul></li>
-                </ol>
-                <h4 id="data-analysis">Data Analysis</h4>
-                <ul>
-                <li>Use <code>getFacets3D.c</code> to extract interface
-                geometry</li>
-                <li>Various slice extraction tools available in
-                <code>postProcess/</code></li>
-                </ul>
-                <h2 id="contributing">Contributing</h2>
-                <p>We welcome contributions to improve Jumping Bubbles!
-                Here’s how you can help:</p>
-                <h3 id="reporting-issues">Reporting Issues</h3>
-                <p>Click on the “Issues” tab above or use these quick
-                links: - <a
-                href="https://github.com/comphy-lab/JumpingBubbles/issues/new?template=bug_report.md&amp;labels=bug">Report
-                a Bug</a> - <a
-                href="https://github.com/comphy-lab/JumpingBubbles/issues/new?template=feature_request.md&amp;labels=enhancement">Request
-                a Feature</a> - <a
-                href="https://github.com/comphy-lab/JumpingBubbles/issues/new?template=question.md&amp;labels=question">Ask
-                a Question</a> - <a
-                href="https://github.com/comphy-lab/JumpingBubbles/issues/new">Open
-                a Blank Issue</a></p>
-                <h3 id="making-changes">Making Changes</h3>
-                <ol type="1">
-                <li>Fork the repository</li>
-                <li>Create a feature branch
-                (<code>git checkout -b feature/AmazingFeature</code>)</li>
-                <li>Make your changes</li>
-                <li>Run tests and ensure they pass</li>
-                <li>Update documentation if needed</li>
-                <li>Commit your changes
-                (<code>git commit -m 'Add some AmazingFeature'</code>)</li>
-                <li>Push to the branch
-                (<code>git push origin feature/AmazingFeature</code>)</li>
-                <li>Open a Pull Request</li>
-                </ol>
-                <p>Please ensure your PR: - Clearly describes the
-                changes - Includes any relevant tests - Updates
-                documentation as needed - References any related
-                issues</p>
-                <h2 id="license">License</h2>
-                <p>This project is licensed under the GNU General Public
-                License v3.0 - see the <a href="LICENSE">LICENSE</a>
-                file for details.</p>
-                <h2 id="citation">Citation</h2>
-                <p>If you use this code in your research, please
-                cite:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">@software{jumping_bubbles_2024,</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">  author       = {Sanjay, V. and Yang, R.},</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">  title        = {Jumping Bubbles: A Computational Framework for Studying Bubble Coalescence},</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">  year         = {2025},</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">  publisher    = {Zenodo},</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">  version      = {v2.0},</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">  doi          = {10.5281/zenodo.14602623},</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">  url          = {https://comphy-lab.org/JumpingBubbles/}</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">}</span></span></code></pre></div></div>
-                <h2 id="acknowledgments">Acknowledgments</h2>
-                <ul>
-                <li>Based on the <a href="http://basilisk.fr/">Basilisk
-                C</a> framework.</li>
-                </ul>
-                <h2 id="generated-documentation">Generated
-                Documentation</h2>
-                <h3 id="root-directory">Root Directory</h3>
-                <ul>
-                <li><a
-                href="reset_install_requirements.sh.html">reset_install_requirements.sh</a></li>
-                </ul>
-                <h3 id="postprocess">postProcess</h3>
-                <ul>
-                <li><a
-                href="postProcess/Video2DSlice.py.html">postProcess/Video2DSlice.py</a></li>
-                <li><a
-                href="postProcess/Video3D.py.html">postProcess/Video3D.py</a></li>
-                <li><a
-                href="postProcess/Visulization3D.ipynb.html">postProcess/Visulization3D.ipynb</a></li>
-                <li><a
-                href="postProcess/getCells_bottomPlate.c.html">postProcess/getCells_bottomPlate.c</a></li>
-                <li><a
-                href="postProcess/getDataXSlice.c.html">postProcess/getDataXSlice.c</a></li>
-                <li><a
-                href="postProcess/getDataZSlice.c.html">postProcess/getDataZSlice.c</a></li>
-                <li><a
-                href="postProcess/getFacets3D.c.html">postProcess/getFacets3D.c</a></li>
-                </ul>
-                <h3 id="simulationcases">simulationCases</h3>
-                <ul>
-                <li><a
-                href="simulationCases/DataFile/retrieveDataFile.sh.html">simulationCases/DataFile/retrieveDataFile.sh</a></li>
-                <li><a
-                href="simulationCases/JumpingBubbles-hydrophilic.c.html">simulationCases/JumpingBubbles-hydrophilic.c</a></li>
-                <li><a
-                href="simulationCases/JumpingBubbles.c.html">simulationCases/JumpingBubbles.c</a></li>
-                <li><a
-                href="simulationCases/Makefile.html">simulationCases/Makefile</a></li>
-                <li><a
-                href="simulationCases/runCasesOpenMP.sh.html">simulationCases/runCasesOpenMP.sh</a></li>
-                <li><a
-                href="simulationCases/runCasesOpenMPI.sh.html">simulationCases/runCasesOpenMPI.sh</a></li>
-                </ul>
-                <h3 id="src-local">src-local</h3>
-                <ul>
-                <li><a
-                href="src-local/contact-fixed.h.html">src-local/contact-fixed.h</a></li>
-                </ul>
+<p><a href="https://doi.org/10.5281/zenodo.14602622" rel="noopener noreferrer"><img src="https://zenodo.org/badge/744202007.svg" alt="DOI"></a> <a href="https://www.gnu.org/licenses/gpl-3.0" rel="noopener noreferrer"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a> <a href="https://www.python.org/downloads/" rel="noopener noreferrer"><img src="https://img.shields.io/badge/python-3.7+-blue.svg" alt="Python 3.7+"></a> <a href="https://www.openmp.org/" rel="noopener noreferrer"><img src="https://img.shields.io/badge/OpenMP-enabled-brightgreen.svg" alt="OpenMP"></a> <a href="https://www.open-mpi.org/" rel="noopener noreferrer"><img src="https://img.shields.io/badge/MPI-enabled-brightgreen.svg" alt="MPI"></a> <a href="https://github.com/comphy-lab/JumpingBubbles/issues" rel="noopener noreferrer"><img src="https://img.shields.io/github/issues/comphy-lab/JumpingBubbles" alt="GitHub issues"></a> <a href="https://github.com/comphy-lab/JumpingBubbles/pulls" rel="noopener noreferrer"><img src="https://img.shields.io/github/issues-pr/comphy-lab/JumpingBubbles" alt="GitHub pull requests"></a> <a href="https://github.com/comphy-lab/JumpingBubbles/releases" rel="noopener noreferrer"><img src="https://img.shields.io/github/v/release/comphy-lab/JumpingBubbles" alt="GitHub release"></a> <a href="https://comphy-lab.org/JumpingBubbles/" rel="noopener noreferrer"><img src="https://img.shields.io/badge/docs-latest-brightgreen.svg" alt="Documentation Status"></a></p>
+<p>A high-performance computational framework for studying bubble
+coalescence and jumping phenomena on substrates using <a href="http://basilisk.fr/" rel="noopener noreferrer">Basilisk C</a>. This repository provides a
+complete suite of simulation tools, post-processing utilities, and
+validated test cases for investigating two-phase free-surface flows with
+adaptive mesh refinement.</p>
+<h2 id="key-features">Key Features</h2>
+<h3 id="advanced-two-phase-flow-modeling"><strong>Advanced Two-Phase
+Flow Modeling</strong></h3>
+<ul>
+<li>Volume of Fluid (VOF) method for sharp interface tracking</li>
+<li>Conservative momentum advection coupled with VOF field</li>
+<li>Accurate surface tension implementation using the Brackbill
+method</li>
+<li>Reduced gravity approach for specific physical scenarios. This keeps
+the system of equations well-balanced.</li>
+</ul>
+<h3 id="high-performance-computing"><strong>High-Performance
+Computing</strong></h3>
+<ul>
+<li>Adaptive octree mesh refinement based on multiple criteria:
+<ul>
+<li>Interface fraction gradients</li>
+<li>Local curvature</li>
+<li>Velocity field variations</li>
+</ul></li>
+<li>Parallel computation support:
+<ul>
+<li>OpenMP for shared-memory systems</li>
+<li>MPI for distributed computing (HPC clusters)</li>
+</ul></li>
+</ul>
+<h3 id="comprehensive-analysis-tools"><strong>Comprehensive Analysis
+Tools</strong></h3>
+<ul>
+<li>Real-time monitoring of physical quantities</li>
+<li>Advanced post-processing capabilities:
+<ul>
+<li>2D/3D visualization scripts</li>
+<li>Interface reconstruction</li>
+<li>Energy and momentum analysis</li>
+<li>Trajectory tracking</li>
+</ul></li>
+</ul>
+<h2 id="project-structure">Project Structure</h2>
+<div class="repository-structure">
+<ul>
+<li><strong><a href="http://basilisk.fr/src/" rel="noopener noreferrer">basilisk/src/</a></strong>
+- # Core Basilisk C framework
+<ul>
+<li><strong><a href="http://basilisk.fr/src/navier-stokes" rel="noopener noreferrer">navier-stokes/</a></strong>
+- # Flow solvers
+<ul>
+<li><strong><a href="http://basilisk.fr/src/navier-stokes/centered.h" rel="noopener noreferrer">centered.h</a></strong>
+- # Main centered NS solver</li>
+<li><strong><a href="http://basilisk.fr/src/navier-stokes/conserving.h" rel="noopener noreferrer">conserving.h</a></strong>
+- # Conservative form solver</li>
+</ul></li>
+<li><strong><a href="http://basilisk.fr/src/two-phase%2A.h" rel="noopener noreferrer">two-phase*.h</a></strong> -
+# Two-phase flow implementations</li>
+<li><strong><a href="http://basilisk.fr/src/vof.h" rel="noopener noreferrer">vof.h</a></strong> -
+# Volume of Fluid method</li>
+<li><strong><a href="http://basilisk.fr/src/curvature.h" rel="noopener noreferrer">curvature.h</a></strong> - #
+Interface property calculations</li>
+<li><strong><a href="http://basilisk.fr/src/tension.h" rel="noopener noreferrer">tension.h</a></strong> - #
+Surface tension (Brackbill)</li>
+<li><strong><a href="http://basilisk.fr/src/integral.h" rel="noopener noreferrer">integral.h</a></strong> - #
+Surface tension integral form</li>
+<li><strong><a href="http://basilisk.fr/src/viscosity.h" rel="noopener noreferrer">viscosity.h</a></strong> - #
+Implicit viscous stress solver</li>
+<li><strong><a href="http://basilisk.fr/src/axi.h" rel="noopener noreferrer">axi.h</a></strong> -
+# Axisymmetric computations</li>
+</ul></li>
+<li><strong><a href="src-local" rel="noopener noreferrer">src-local/</a></strong> - #
+Project-specific modifications</li>
+<li><strong><a href="postProcess" rel="noopener noreferrer">postProcess/</a></strong> - # Analysis
+and visualization
+<ul>
+<li><strong><a href="postProcess/Video2DSlice.py.html" rel="noopener noreferrer">Video2DSlice.py</a></strong> - #
+2D slice animations</li>
+<li><strong><a href="postProcess/Video3D.py.html" rel="noopener noreferrer">Video3D.py</a></strong> - # 3D
+visualization</li>
+<li><strong><a href="postProcess/Visualization3D.ipynb.html" rel="noopener noreferrer">Visualization3D.ipynb</a></strong>
+- # Interactive 3D notebook</li>
+<li><strong><a href="postProcess/getFacets3D.c.html" rel="noopener noreferrer">getFacets3D.c</a></strong> - #
+Interface extraction</li>
+</ul></li>
+<li><strong><a href="simulationCases" rel="noopener noreferrer">simulationCases/</a></strong> - #
+Validation cases
+<ul>
+<li><strong><a href="simulationCases/JumpingBubbles.c.html" rel="noopener noreferrer">JumpingBubbles.c</a></strong>
+- # Standard test case</li>
+<li><strong><a href="simulationCases/JumpingBubbles-hydrophilic.c.html" rel="noopener noreferrer">JumpingBubbles-hydrophilic.c</a></strong>
+- # Hydrophilic substrate</li>
+<li><strong><a href="simulationCases/runCases%2A.sh.html" rel="noopener noreferrer">runCases*.sh</a></strong> - #
+Execution scripts</li>
+</ul></li>
+</ul>
+</div>
+<h2 id="installation">Installation</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>GCC compiler (version 7.0+)</li>
+<li>MPI implementation (OpenMPI or MPICH)</li>
+<li>Python 3.7+ (for post-processing)</li>
+<li>Required Python packages: numpy, matplotlib, scipy</li>
+<li>Xcode Command Line Tools (for MacOS users)</li>
+</ul>
+<h3 id="setting-up-basilisk">Setting up Basilisk</h3>
+<ol type="1">
+<li><p>Clone this repository:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">git</span> clone https://github.com/comphy-lab/JumpingBubbles.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">cd</span> JumpingBubbles</span></code></pre></div></div></li>
+<li><p>Run the installation script:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./reset_install_requirements.sh</span></span></code></pre></div></div>
+<p>This script will:</p>
+<ul>
+<li>Build the Basilisk source committed in <code>basilisk/</code> (use
+<code>--hard</code> to rebuild from scratch; nothing is downloaded)</li>
+<li>Configure the environment automatically</li>
+<li>Create <code>.project_config</code> with required paths</li>
+<li>Verify the installation</li>
+</ul></li>
+<li><p>Verify installation:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">source</span> .project_config</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">--version</span></span></code></pre></div></div></li>
+</ol>
+<h2 id="usage">Usage</h2>
+<h3 id="running-simulations">Running Simulations</h3>
+<h4 id="local-development-openmp">Local Development (OpenMP)</h4>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Compile</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> <span class="at">-fopenmp</span> <span class="at">-I</span><span class="va">$(</span><span class="ex">PWD</span><span class="va">)</span>/src-local testCases/JumpingBubbles.c <span class="at">-o</span> JumpingBubbles <span class="at">-lm</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Run with 4 threads</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">export</span> <span class="va">OMP_NUM_THREADS</span><span class="op">=</span>4</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./JumpingBubbles</span></span></code></pre></div></div>
+<h4 id="hpc-deployment-mpi">HPC Deployment (MPI)</h4>
+<ol type="1">
+<li><p>Generate initial condition locally first</p></li>
+<li><p>Compile with MPI support:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CC99</span><span class="op">=</span><span class="st">'mpicc -std=c99'</span> <span class="ex">qcc</span> <span class="at">-Wall</span> <span class="at">-O2</span> <span class="at">-D_MPI</span><span class="op">=</span>1 <span class="at">-disable-dimensions</span> <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>-I<span class="va">$(</span><span class="ex">PWD</span><span class="va">)</span>/src-local testCases/JumpingBubbles.c <span class="at">-o</span> JumpingBubbles <span class="at">-lm</span></span></code></pre></div></div></li>
+<li><p>Use provided Slurm script:
+<code>testCases/runSnellius.sbatch</code></p></li>
+</ol>
+<h3 id="post-processing">Post-Processing</h3>
+<h4 id="visualization">Visualization</h4>
+<ol type="1">
+<li><p>2D Slice Videos:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python</span> postProcess/Video2DSlice.py <span class="op">&lt;</span>simulation_directory<span class="op">&gt;</span></span></code></pre></div></div></li>
+<li><p>3D Visualization:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python</span> postProcess/Video3D.py <span class="op">&lt;</span>simulation_directory<span class="op">&gt;</span></span></code></pre></div></div></li>
+<li><p>Interactive Analysis:</p>
+<ul>
+<li>Open <code>postProcess/Visualization3D.ipynb</code> in Jupyter</li>
+</ul></li>
+</ol>
+<h4 id="data-analysis">Data Analysis</h4>
+<ul>
+<li>Use <code>getFacets3D.c</code> to extract interface geometry</li>
+<li>Various slice extraction tools available in
+<code>postProcess/</code></li>
+</ul>
+<h2 id="contributing">Contributing</h2>
+<p>We welcome contributions to improve Jumping Bubbles! Here’s how you
+can help:</p>
+<h3 id="reporting-issues">Reporting Issues</h3>
+<p>Click on the “Issues” tab above or use these quick links: - <a href="https://github.com/comphy-lab/JumpingBubbles/issues/new?template=bug_report.md&amp;labels=bug" rel="noopener noreferrer">Report
+a Bug</a> - <a href="https://github.com/comphy-lab/JumpingBubbles/issues/new?template=feature_request.md&amp;labels=enhancement" rel="noopener noreferrer">Request
+a Feature</a> - <a href="https://github.com/comphy-lab/JumpingBubbles/issues/new?template=question.md&amp;labels=question" rel="noopener noreferrer">Ask
+a Question</a> - <a href="https://github.com/comphy-lab/JumpingBubbles/issues/new" rel="noopener noreferrer">Open a
+Blank Issue</a></p>
+<h3 id="making-changes">Making Changes</h3>
+<ol type="1">
+<li>Fork the repository</li>
+<li>Create a feature branch
+(<code>git checkout -b feature/AmazingFeature</code>)</li>
+<li>Make your changes</li>
+<li>Run tests and ensure they pass</li>
+<li>Update documentation if needed</li>
+<li>Commit your changes
+(<code>git commit -m 'Add some AmazingFeature'</code>)</li>
+<li>Push to the branch
+(<code>git push origin feature/AmazingFeature</code>)</li>
+<li>Open a Pull Request</li>
+</ol>
+<p>Please ensure your PR: - Clearly describes the changes - Includes any
+relevant tests - Updates documentation as needed - References any
+related issues</p>
+<h2 id="license">License</h2>
+<p>This project is licensed under the GNU General Public License v3.0 -
+see the <a href="LICENSE" rel="noopener noreferrer">LICENSE</a> file for details.</p>
+<h2 id="citation">Citation</h2>
+<p>If you use this code in your research, please cite:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">@software{jumping_bubbles_2024,</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  author       = {Sanjay, V. and Yang, R.},</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  title        = {Jumping Bubbles: A Computational Framework for Studying Bubble Coalescence},</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  year         = {2025},</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  publisher    = {Zenodo},</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  version      = {v2.0},</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  doi          = {10.5281/zenodo.14602623},</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  url          = {https://comphy-lab.org/JumpingBubbles/}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">}</span></span></code></pre></div></div>
+<h2 id="acknowledgments">Acknowledgments</h2>
+<ul>
+<li>Based on the <a href="http://basilisk.fr/" rel="noopener noreferrer">Basilisk C</a>
+framework.</li>
+</ul>
+<h2 id="generated-documentation">Generated Documentation</h2>
+<h3 id="root-directory">Root Directory</h3>
+<ul>
+<li><a href="reset_install_requirements.sh.html" rel="noopener noreferrer">reset_install_requirements.sh</a></li>
+</ul>
+<h3 id="postprocess">postProcess</h3>
+<ul>
+<li><a href="postProcess/Video2DSlice.py.html" rel="noopener noreferrer">postProcess/Video2DSlice.py</a></li>
+<li><a href="postProcess/Video3D.py.html" rel="noopener noreferrer">postProcess/Video3D.py</a></li>
+<li><a href="postProcess/Visulization3D.ipynb.html" rel="noopener noreferrer">postProcess/Visulization3D.ipynb</a></li>
+<li><a href="postProcess/getCells_bottomPlate.c.html" rel="noopener noreferrer">postProcess/getCells_bottomPlate.c</a></li>
+<li><a href="postProcess/getDataXSlice.c.html" rel="noopener noreferrer">postProcess/getDataXSlice.c</a></li>
+<li><a href="postProcess/getDataZSlice.c.html" rel="noopener noreferrer">postProcess/getDataZSlice.c</a></li>
+<li><a href="postProcess/getFacets3D.c.html" rel="noopener noreferrer">postProcess/getFacets3D.c</a></li>
+</ul>
+<h3 id="simulationcases">simulationCases</h3>
+<ul>
+<li><a href="simulationCases/DataFile/retrieveDataFile.sh.html" rel="noopener noreferrer">simulationCases/DataFile/retrieveDataFile.sh</a></li>
+<li><a href="simulationCases/JumpingBubbles-hydrophilic.c.html" rel="noopener noreferrer">simulationCases/JumpingBubbles-hydrophilic.c</a></li>
+<li><a href="simulationCases/JumpingBubbles.c.html" rel="noopener noreferrer">simulationCases/JumpingBubbles.c</a></li>
+<li><a href="simulationCases/Makefile.html" rel="noopener noreferrer">simulationCases/Makefile</a></li>
+<li><a href="simulationCases/runCasesOpenMP.sh.html" rel="noopener noreferrer">simulationCases/runCasesOpenMP.sh</a></li>
+<li><a href="simulationCases/runCasesOpenMPI.sh.html" rel="noopener noreferrer">simulationCases/runCasesOpenMPI.sh</a></li>
+</ul>
+<h3 id="src-local">src-local</h3>
+<ul>
+<li><a href="src-local/contact-fixed.h.html" rel="noopener noreferrer">src-local/contact-fixed.h</a></li>
+</ul>
+
             </div>
         </main>
 
